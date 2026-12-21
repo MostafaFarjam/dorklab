@@ -34,6 +34,8 @@ class Gen(BaseModel):
     domain: str = Field(max_length=253)
     categories: list[str] = Field(default=[], max_length=10)
     turnstile: str = Field(default="", max_length=2048)
+    keyword: str = Field(default="", max_length=80)
+    exclude: str = Field(default="", max_length=120)
 
 class Template(BaseModel):
     name: str = Field(min_length=1, max_length=60)
@@ -58,9 +60,9 @@ async def gen(body: Gen, request: Request):
     except ValueError as err:
         raise HTTPException(422, str(err))
     custom = []
-    if "custom" in body.categories:
-        custom = [t["pattern"] for t in await TemplateRepo(e.DB).all()]
-    return {"queries": generate(d, body.categories, custom)}
+    if "Custom" in body.categories:
+        custom = [(t["name"], t["pattern"]) for t in await TemplateRepo(e.DB).all()]
+    return {"queries": generate(d, body.categories, custom, body.keyword, body.exclude)}
 
 @app.get("/api/templates", dependencies=[Depends(limit), Depends(admin)])
 async def templates(request: Request):

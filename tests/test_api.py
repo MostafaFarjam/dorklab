@@ -19,7 +19,7 @@ async def with_env(scope, receive, send):
 client = TestClient(with_env)
 
 def test_generate():
-    r = client.post("/api/generate", json={"domain": "example.com", "categories": ["login"]})
+    r = client.post("/api/generate", json={"domain": "example.com", "categories": ["Login pages"]})
     assert r.status_code == 200 and len(r.json()["queries"]) == 3
 
 def test_admin_required():
