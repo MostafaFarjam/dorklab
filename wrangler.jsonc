@@ -6,6 +6,6 @@
   "assets": { "directory": "./frontend/dist", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
   "d1_databases": [{ "binding": "DB", "database_name": "dorklab", "migrations_dir": "migrations" }],
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "dorklab-reports" }],
-  "kv_namespaces": [{ "binding": "CACHE" }],
+  "kv_namespaces": [{ "binding": "CACHE", "id": "a3d1e5fda5bb4e5ebf914950c24dd161" }],
   "vars": { "ALLOWED_DOMAINS": "", "TURNSTILE_SITE_KEY": "" }
 }
