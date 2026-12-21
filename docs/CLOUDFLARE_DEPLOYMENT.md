@@ -15,7 +15,7 @@ Create an account at https://dash.cloudflare.com/sign-up, then:
     uv run pywrangler d1 migrations apply dorklab --local
     uv run pywrangler dev                   # http://localhost:8787
 
-D1, KV and R2 are simulated locally. For frontend hot reload, in a second terminal: `cd frontend; npm run dev`.
+D1 and KV are simulated locally. For frontend hot reload, in a second terminal: `cd frontend; npm run dev`.
 Tests: `uv run pytest`. If Python Workers fail to start on native Windows, use WSL.
 
 ## 3-4. Deploy with Workers Builds
@@ -23,14 +23,14 @@ Dashboard > dorklab > Settings > Build:
 - Build command: `cd frontend && npm ci && npm run build`
 - Deploy command: `uv run pywrangler deploy && uv run pywrangler d1 migrations apply dorklab --remote`
 
-Wrangler creates the D1 database, R2 bucket and KV namespace on first deploy (R2 must be enabled on the account).
+Wrangler creates the D1 database and KV namespace on first deploy. R2 is not used; exports download in the browser.
 Then add the secret `ADMIN_TOKEN` under Settings > Variables and Secrets.
 Manual alternative: `uv run pywrangler login`, then run the deploy command above.
 
 Turnstile (optional): create a widget in the dashboard, put the site key in `TURNSTILE_SITE_KEY`, run `uv run pywrangler secret put TURNSTILE_SECRET_KEY`.
 
 ## 5. Automatic deploys
-GitHub repo > Settings > Secrets and variables > Actions: add `CLOUDFLARE_API_TOKEN` (Workers Scripts, D1, KV, R2 edit) and `CLOUDFLARE_ACCOUNT_ID`.
+GitHub repo > Settings > Secrets and variables > Actions: add `CLOUDFLARE_API_TOKEN` (Workers Scripts, D1, KV edit) and `CLOUDFLARE_ACCOUNT_ID`.
 Each push to `main` then tests, builds, validates and deploys.
 
 ## 6. Custom domain

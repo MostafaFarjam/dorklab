@@ -44,13 +44,12 @@ function App() {
     finally { if (widget.current) window.turnstile.reset(widget.current); }
   });
 
-  const exportFile = () => run(async () => {
-    const data = await api("export", { queries }, token);
+  const exportFile = () => {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)]));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(queries, null, 2)], { type: "application/json" }));
     a.download = "dorklab.json";
     a.click();
-  });
+  };
 
   return (
     <main className="mx-auto max-w-2xl p-4 space-y-6">
@@ -78,18 +77,18 @@ function App() {
               <a className="underline" target="_blank" rel="noreferrer" href={"https://www.google.com/search?q=" + encodeURIComponent(q)}>Search</a>
             </div>
           ))}
-          <button className="btn" onClick={() => run(() => navigator.clipboard.writeText(queries.join("\n")))}>Copy all</button>
+          <button className="btn" onClick={() => run(() => navigator.clipboard.writeText(queries.join("\n")))}>Copy all</button>{" "}
+          <button className="btn" onClick={exportFile}>Download JSON</button>
         </section>
       )}
       <details className="box space-y-3">
-        <summary>Admin: custom templates and export</summary>
+        <summary>Admin: custom templates</summary>
         <input className="field" type="password" placeholder="Admin token" value={token} onChange={(e) => setToken(e.target.value)} />
         <input className="field" placeholder="Template name" value={name} onChange={(e) => setName(e.target.value)} />
         <input className="field" placeholder="Pattern, e.g. inurl:backup" value={pattern} onChange={(e) => setPattern(e.target.value)} />
         <div className="flex flex-wrap gap-3">
           <button className="btn" onClick={() => run(async () => { await api("templates", { name, pattern }, token); await load(); })}>Save template</button>
           <button className="btn" onClick={() => run(load)}>Show templates</button>
-          <button className="btn" disabled={!queries.length} onClick={exportFile}>Export JSON</button>
         </div>
         {saved.map((t) => (
           <div key={t.id} className="flex justify-between gap-3"><code>{t.name}: {t.pattern}</code>

@@ -1,7 +1,6 @@
-import hmac, json, time, uuid
+import hmac, time
 from urllib.parse import urlencode
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from workers import asgi, fetch
 from dorklab.engine import TEMPLATES, check_scope, generate
@@ -40,9 +39,6 @@ class Template(BaseModel):
     name: str = Field(min_length=1, max_length=60)
     pattern: str = Field(min_length=1, max_length=200, pattern=r"^[^()]*$")
 
-class Export(BaseModel):
-    queries: list[str] = Field(min_length=1, max_length=100)
-
 @app.get("/api/config")
 async def config(request: Request):
     return {"categories": list(TEMPLATES), "siteKey": var(env(request), "TURNSTILE_SITE_KEY")}
@@ -79,9 +75,3 @@ async def add(body: Template, request: Request):
 async def delete(id: int, request: Request):
     await TemplateRepo(env(request).DB).delete(id)
     return {"ok": True}
-
-@app.post("/api/export", dependencies=[Depends(limit), Depends(admin)])
-async def export(body: Export, request: Request):
-    text = json.dumps(body.queries, indent=2)
-    await env(request).FILES.put(f"reports/{uuid.uuid4()}.json", text)
-    return Response(text, media_type="application/json")
