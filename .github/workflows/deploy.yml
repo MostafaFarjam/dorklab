@@ -1,0 +1,26 @@
+name: CI and deploy
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run pytest -q
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - name: Validate Worker and config
+        run: uv run pywrangler deploy --dry-run
+      - name: Deploy
+        if: github.event_name == 'push' && env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          uv run pywrangler d1 migrations apply dorklab --remote
+          uv run pywrangler deploy
