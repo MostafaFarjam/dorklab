@@ -18,19 +18,14 @@ Create an account at https://dash.cloudflare.com/sign-up, then:
 D1, KV and R2 are simulated locally. For frontend hot reload, in a second terminal: `cd frontend; npm run dev`.
 Tests: `uv run pytest`. If Python Workers fail to start on native Windows, use WSL.
 
-## 3. Create resources
-    uv run pywrangler login
-    uv run pywrangler d1 create dorklab
-    uv run pywrangler r2 bucket create dorklab-reports
-    uv run pywrangler kv namespace create CACHE
+## 3-4. Deploy with Workers Builds
+Dashboard > dorklab > Settings > Build:
+- Build command: `cd frontend && npm ci && npm run build`
+- Deploy command: `uv run pywrangler deploy && uv run pywrangler d1 migrations apply dorklab --remote`
 
-In `wrangler.jsonc` replace `REPLACE_WITH_D1_ID` and `REPLACE_WITH_KV_ID` with the printed IDs.
-Optionally set `ALLOWED_DOMAINS` (comma separated) to restrict targets.
-
-## 4. First deploy
-    uv run pywrangler d1 migrations apply dorklab --remote
-    uv run pywrangler deploy
-    uv run pywrangler secret put ADMIN_TOKEN   # long random value
+Wrangler creates the D1 database, R2 bucket and KV namespace on first deploy (R2 must be enabled on the account).
+Then add the secret `ADMIN_TOKEN` under Settings > Variables and Secrets.
+Manual alternative: `uv run pywrangler login`, then run the deploy command above.
 
 Turnstile (optional): create a widget in the dashboard, put the site key in `TURNSTILE_SITE_KEY`, run `uv run pywrangler secret put TURNSTILE_SECRET_KEY`.
 
@@ -42,7 +37,7 @@ Each push to `main` then tests, builds, validates and deploys.
 Dashboard > Workers & Pages > dorklab > Settings > Domains & Routes > Add > Custom domain. The domain must be on Cloudflare; HTTPS is automatic.
 
 ## Troubleshooting
-- Invalid database or namespace ID: a placeholder is still in `wrangler.jsonc`.
+- `Failed to spawn: build`: the build command is wrong; use the one above.
 - `no such table`: apply migrations (`--local` or `--remote`).
 - `401`: admin token missing or wrong.
 - Assets directory not found: run `npm run build` in `frontend`.

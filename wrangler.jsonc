@@ -4,8 +4,8 @@
   "compatibility_date": "2026-12-19",
   "compatibility_flags": ["python_workers"],
   "assets": { "directory": "./frontend/dist", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
-  "d1_databases": [{ "binding": "DB", "database_name": "dorklab", "database_id": "REPLACE_WITH_D1_ID", "migrations_dir": "migrations" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "dorklab", "migrations_dir": "migrations" }],
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "dorklab-reports" }],
-  "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_KV_ID" }],
+  "kv_namespaces": [{ "binding": "CACHE" }],
   "vars": { "ALLOWED_DOMAINS": "", "TURNSTILE_SITE_KEY": "" }
 }
